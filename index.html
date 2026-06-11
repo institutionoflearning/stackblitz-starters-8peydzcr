@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institution of Learning App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('data:text/javascript,self.addEventListener("fetch",()=>{}).js');
+      }
+    </script>
+    <link rel="manifest" href="data:application/json,{%22name%22:%22Institution%20of%20Learning%22,%22short_name%22:%22Institution%20AI%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23ffffff%22,%22theme_color%22:%22%231a73e8%22}">
+
+    <style>
+        :root { 
+            --brand-crimson: #911d1d;
+            --brand-gold: #c5a059;
+            --primary-color: #911d1d; 
+            --text-color: #3c4043; 
+            --light-bg: #fdfbfc; 
+            --white: #ffffff; 
+            --gray: #65696e; 
+            --border-color: #e5dfdf; 
+            --success-color: #137333;
+            --success-bg: #edf7f0;
+            --danger-color: #c5221f;
+            --danger-bg: #fdf2f1;
+            --warning-bg: #fdfaf2;
+            --warning-border: #d4af37;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #1c0505; color: var(--text-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 450px; height: 100vh; background-color: var(--white); display: flex; flex-direction: column; position: relative; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); overflow: hidden; }
+        @media (min-height: 700px) and (min-width: 450px) { .app-container { height: 850px; border-radius: 24px; border: 6px solid #2d2424; } }
+        
+        .app-header { background-color: var(--brand-crimson); padding: 16px; text-align: center; border-bottom: 3px solid var(--brand-gold); position: sticky; top: 0; z-index: 10; display: none; }
+        .app-header h1 { font-size: 1.2rem; color: #fdfbfc; font-weight: 700; letter-spacing: 0.5px; }
+        .app-content { flex: 1; overflow-y: auto; background-color: var(--light-bg); display: flex; flex-direction: column; }
+        .app-view { display: none; padding: 20px; animation: fadeIn 0.25s ease-in-out; }
+        .app-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .auth-container { padding: 24px; display: flex; flex-direction: column; justify-content: center; min-height: 100%; background: var(--white); }
+        .auth-logo { text-align: center; margin-bottom: 24px; }
+        .auth-logo h2 { font-size: 1.7rem; color: var(--brand-crimson); font-weight: 700; letter-spacing: -0.5px; }
+        .auth-logo p { font-size: 1.1rem; color: var(--brand-gold); font-weight: 600; margin-top: 4px; letter-spacing: 1px; }
+        
+        .social-buttons-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; align-items: center; width: 100%; }
+        .social-btn { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px; border-radius: 8px; font-weight: 500; cursor: pointer; width: 100%; font-size: 0.95rem; border: 1px solid var(--border-color); background-color: var(--white); color: #3c4043; transition: background-color 0.2s; }
+        .social-btn:active { background-color: #f8f6f6; }
+        .btn-google { background-color: var(--white); border: 1px solid var(--border-color); color: #3c4043; }
+        .btn-email-link { background-color: #fdfbfc; border: 1px solid var(--border-color); }
+        
+        .or-divider { display: flex; align-items: center; text-align: center; color: var(--gray); font-size: 0.85rem; margin: 15px 0; width: 100%; }
+        .or-divider::before, .or-divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border-color); }
+        .or-divider:not(:empty)::before { margin-right: .5em; }
+        .or-divider:not(:empty)::after { margin-left: .5em; }
+        
+        .hero-section { background: linear-gradient(135deg, #7c1616, #4d0a0a); color: var(--white); padding: 26px 20px; border-radius: 14px; text-align: center; margin-bottom: 20px; border-bottom: 3px solid var(--brand-gold); }
+        .hero-section h2 { font-size: 1.4rem; margin-bottom: 8px; font-weight: 700; }
+        .hero-section p { font-size: 0.9rem; opacity: 0.95; line-height: 1.4; }
+        .section-title { font-size: 1.25rem; color: var(--brand-crimson); margin-bottom: 14px; font-weight: 700; border-left: 4px solid var(--brand-gold); padding-left: 8px; }
+        
+        .card { background: var(--white); padding: 18px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(145,29,29,0.05); border: 1px solid var(--border-color); }
+        .card h3 { font-size: 1.05rem; margin-bottom: 6px; color: #1c0505; font-weight: 600; }
+        .card p { font-size: 0.88rem; color: var(--gray); line-height: 1.45; }
+        
+        .btn { display: inline-block; background-color: var(--brand-crimson); color: var(--white); padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; text-align: center; border: none; width: 100%; cursor: pointer; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(145,29,29,0.2); transition: background 0.2s; }
+        .btn:active { background-color: #6e1414; }
+        .btn-secondary { background-color: transparent; color: var(--brand-crimson); border: 1px solid var(--brand-crimson); margin-top: 10px; box-shadow: none; }
+        
+        .form-group { margin-bottom: 14px; width: 100%; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 6px; color: var(--gray); }
+        .form-control { width: 100%; padding: 11px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; outline: none; transition: border 0.2s; }
+        .form-control:focus { border-color: var(--brand-crimson); }
+        
+        .level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .level-card { background: white; border: 1px solid var(--border-color); padding: 14px; border-radius: 8px; text-align: center; font-weight: 600; color: #2c2e30; cursor: pointer; border-bottom: 2px solid #ded6d6; }
+        .level-card:active { background-color: #fdf2f1; border-color: var(--brand-crimson); }
+        
+        .question-box { margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; }
+        .question-text { font-weight: 600; margin-bottom: 10px; font-size: 0.95rem; color: #1c0505; }
+        .option-label { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.9rem; cursor: pointer; color: var(--text-color); }
+        
+        .feedback-banner { border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 20px; }
+        .banner-pass { background-color: var(--success-bg); color: var(--success-color); border: 1px solid #cedecf; }
+        .banner-fail { background-color: var(--danger-bg); color: var(--danger-color); border: 1px solid #f2dad8; }
+        .score-circle-container { width: 85px; height: 85px; border-radius: 50%; background: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 12px auto; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .score-circle-container .score-val { font-size: 1.5rem; font-weight: 700; line-height: 1; }
+        .score-circle-container .score-lbl { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; color: var(--gray); }
+        
+        .score-bar-track { width: 100%; height: 10px; background-color: #e5dfdf; border-radius: 5px; margin: 15px 0 8px 0; overflow: hidden; position: relative; }
+        .score-bar-fill { height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .pass-line-marker { position: absolute; left: 70%; top: 0; bottom: 0; width: 2px; background-color: #65696e; }
+
+        .breakdown-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.85rem; padding-bottom: 8px; border-bottom: 1px dashed var(--border-color); }
+        .breakdown-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .metric-badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-high { background-color: #edf7f0; color: #137333; }
+        .badge-mid { background-color: #fdfaf2; color: #94721a; }
+        .badge-low { background-color: #fdf2f1; color: #a8201a; }
+
+        .resource-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+        .resource-row:last-child { border-bottom: none; }
+        .resource-info { display: flex; align-items: center; gap: 12px; }
+        .resource-info i { font-size: 1.3rem; color: var(--brand-crimson); }
+        .resource-title { font-size: 0.9frem; font-weight: 500; color: #202124; }
+        .resource-meta { font-size: 0.75rem; color: var(--gray); }
+        .btn-download { background: none; border: none; color: var(--primary-color); cursor: pointer; font-size: 1.1rem; padding: 6px; }
+
+        .chat-container { display: flex; flex-direction: column; height: calc(100vh - 150px); }
+        @media (min-height: 700px) and (min-width: 450px) { .chat-container { height: 580px; } }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 10px 0; display: flex; flex-direction: column; gap: 12px; }
+        .message { max-width: 80%; padding: 12px 16px; border-radius: 16px; font-size: 0.95rem; line-height: 1.4; }
+        .message.bot { background-color: #e8f0fe; color: #1967d2; align-self: flex-start; border-bottom-left-radius: 4px; }
+        .message.user { background-color: var(--primary-color); color: var(--white); align-self: flex-end; border-bottom-right-radius: 4px; }
+        .chat-input-area { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+        .chat-input-area input { flex: 1; padding: 12px; border: 1px solid var(--border-color); border-radius: 24px; outline: none; font-size: 0.95rem; }
+        .chat-send-btn { background-color: var(--primary-color); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        
+        .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 65px; background-color: var(--white); border-top: 1px solid var(--border-color); display: none; justify-content: space-around; align-items: center; z-index: 10; border-bottom: 4px solid var(--brand-crimson); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gray); text-decoration: none; font-size: 0.7rem; font-weight: 500; flex: 1; height: 100%; cursor: pointer; }
+        .nav-item i { font-size: 1.2rem; margin-bottom: 4px; }
+        .nav-item.active { color: var(--brand-crimson); font-weight: 600; }
+        .app-footer { text-align: center; padding: 16px; font-size: 0.72rem; color: var(--gray); border-top: 1px solid var(--border-color); margin-top: 16px; background: #faf8f8; }
+        
+        .price-card { background: #fdfcfc; border-radius: 8px; padding: 14px; margin-top: 10px; border: 1px solid var(--border-color); border-left: 4px solid var(--brand-crimson); }
+        .logout-btn { background: none; border: none; color: var(--danger-color); font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-top: 12px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header" id="main-header"><h1>Institution of Learning</h1></header>
+        <main class="app-content">
+            
+            <section id="view-auth-start" class="app-view active">
+                <div class="auth-container">
+                    <div class="auth-logo">
+                        <h2>The Institution</h2>
+                        <p>Of Learning</p>
+                    </div>
+                    
+                    <div class="social-buttons-grid">
+                        <button class="social-btn btn-google" onclick="triggerSimulatedGoogleAuthFlow()">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" style="width:18px; height:18px;"> Sign in with Google
+                        </button>
+                        <button class="social-btn btn-email-link" onclick="initiateEmailSignIn()">
+                            <i class="fa-solid fa-envelope" style="color: var(--brand-crimson);"></i> Sign in with Email
+                        </button>
+                    </div>
+
+                    <div class="or-divider">or use local credentials</div>
+
+                    <form onsubmit="handleSecureLoginCheck(event)" style="width:100%;">
+                        <div class="form-group"><label>Username</label><input type="text" id="signin-user" class="form-control" required placeholder="Enter saved username"></div>
+                        <div class="form-group"><label>Password</label><input type="password" id="signin-pass" class="form-control" required placeholder="Enter password"></div>
+                        <button type="submit" class="btn">Sign In</button>
+                    </form>
+                    
+                    <div style="text-align: center; margin-top: 25px; font-size: 0.9rem; width:100%;">New student? <a href="#" onclick="openAccountCreationSelection()" style="color: var(--brand-crimson); font-weight: 600; text-decoration: none;">Create Account</a></div>
+                </div>
+            </section>
+
+            <section id="view-create-choices" class="app-view">
+                <div class="auth-container">
+                    <h2 class="section-title">Create Account</h2>
+                    <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 20px;">Pick your preferred verification option below:</p>
+                    
+                    <div class="card" style="border-left: 5px solid #4285f4; cursor: pointer;" onclick="triggerSimulatedGoogleAuthFlow()">
+                        <h3>Create using Google Authentication</h3>
+                        <p>Simulate instant connection hooks using internal parameters to structure your access layout keys.</p>
+                    </div>
+                    
+                    <div class="card" style="cursor: pointer; border-left: 5px solid var(--brand-crimson);" onclick="startRegistrationFlow('native')">
+                        <h3>Create using Native Username</h3>
+                        <p>Manually type out a chosen login identity directly inside our app database tables.</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="switchAuthView('view-auth-start')">Back to Gateway</button>
+                </div>
+            </section>
+
+            <section id="view-auth-assistant" class="app-view">
+                <div class="auth-container">
+                    <h2 class="section-title">Meet Institution AI</h2>
+                    <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 15px;">Simulated tracking profile integration verified successfully!</p>
+                    <div class="card" style="background-color: #fcf6f6; border-color: var(--brand-crimson);">
+                        <p style="color: var(--brand-crimson); font-weight: 600;"><i class="fa-solid fa-robot"></i> Institution AI Framework:</p>
+                        <p style="font-size: 0.9rem; margin-top: 5px; font-style: italic;" id="ai-google-welcome-text">"Greetings student! Your secure token checked out beautifully. Let's finish up your account layout setup by choosing your unique app credentials."</p>
+                    </div>
+                    <button type="button" class="btn" onclick="goToUsernameCreationPhase()">Proceed to Choose Username</button>
+                </div>
+            </section>
+
+            <section id="view-auth-credentials" class="app-view">
+                <div class="auth-container">
+                    <h2 class="section-title" id="credentials-view-title">Setup Security Credentials</h2>
+                    <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 20px;" id="credentials-view-desc">Define your access tokens below. This dataset will remain stored securely inside this app context until it's uninstalled.</p>
+                    <form onsubmit="handleFinalAccountAssembly(event)" style="width:100%;">
+                        <div class="form-group"><label>Choose Your Unique Username</label><input type="text" id="final-username" class="form-control" required placeholder="Ex: amr_2026"></div>
+                        <div class="form-group"><label>Create Account Password</label><input type="password" id="final-password" class="form-control" required placeholder="Choose a secure password"></div>
+                        <button type="submit" class="btn">Finalize & Save Profile</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="view-home" class="app-view">
+                <div class="hero-section"><h2>English Academy</h2><p>Unlock professional global communication fluency benchmarks dynamically.</p></div>
+                <div class="card">
+                    <h3>Welcome to the Digital Campus</h3>
+                    <p>This application syncs directly with our academic architecture databases. Use your student workspace navigation menu at the bottom to explore the full course content library, chat with AI, or test your English level.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-bullhorn" style="color: var(--brand-crimson); font-size:1.1rem; margin-right:5px;"></i> Latest Announcement</h3>
+                    <p style="font-size: 0.85rem; margin-top:5px; line-height: 1.4;">Course download packages for the current academic term have been uploaded to the <b>Course Materials</b> tab. To unlock the direct student support contact forms (WhatsApp + Email), score 70% or more on any placement evaluation block.</p>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fa-solid fa-tags" style="color: var(--brand-crimson); margin-right: 6px;"></i> Program Tuition Plans</h3>
+                    <p style="font-size: 0.85rem; margin-bottom: 10px;">Review our available academic modules designed to accelerate your fluency.</p>
+                    
+                    <div class="price-card">
+                        <strong style="color: #1c0505;">Writing Module</strong>
+                        <div style="font-size: 1.2rem; font-weight: 700; color: var(--brand-crimson); margin: 4px 0;">$200</div>
+                        <p style="font-size: 0.75rem;">Focuses on syntax structure, compositions, and morphological accuracy.</p>
+                    </div>
+                    
+                    <div class="price-card">
+                        <strong style="color: #1c0505;">Reading & Listening Module</strong>
+                        <div style="font-size: 1.2rem; font-weight: 700; color: var(--brand-crimson); margin: 4px 0;">$300</div>
+                        <p style="font-size: 0.75rem;">Improves contextual lexicon, reading logic, and aural comprehension metrics.</p>
+                    </div>
+                    
+                    <div class="price-card" style="border-left-color: var(--success-color);">
+                        <strong style="color: var(--success-color);"><i class="fa-solid fa-star"></i> Full Transformation Package</strong>
+                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--success-color); margin: 4px 0;">$2,000</div>
+                        <p style="font-size: 0.75rem; color: #137333;">Full institutional clearance covering all CEFR appraisal levels (A1-C2), complete grading keys, and priority personal AI collaborator support.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Account Control Hub</h3>
+                    <p style="font-size: 0.85rem; color: var(--gray);">Your login variables live inside the device context permanently until uninstalled.</p>
+                    <button class="logout-btn" onclick="handleLogout()"><i class="fa-solid fa-power-off"></i> Log out of Session</button>
+                </div>
+                
+                <button class="btn" onclick="navigateTo('placement')">Go to Placement Tests</button>
+            </section>
+
+            <section id="view-placement" class="app-view">
+                <h2 class="section-title">Placement Test Suite</h2>
+                <p style="color: var(--gray); font-size: 0.85rem; margin-bottom: 20px;">Select an evaluation layout tier. Each question bank features exactly 25 comprehensive grammar matrix items.</p>
+                
+                <div id="placement-dashboard">
+                    <div class="level-grid">
+                        <div class="level-card" onclick="startPlacementExam('A1')">A1 Level</div>
+                        <div class="level-card" onclick="startPlacementExam('A2')">A2 Level</div>
+                        <div class="level-card" onclick="startPlacementExam('B1')">B1 Level</div>
+                        <div class="level-card" onclick="startPlacementExam('B2')">B2 Level</div>
+                        <div class="level-card" onclick="startPlacementExam('C1')">C1 Level</div>
+                        <div class="level-card" onclick="startPlacementExam('C2')">C2 Level</div>
+                    </div>
+                </div>
+
+                <div id="exam-arena" style="display: none;">
+                    <h3 id="arena-title" style="margin-bottom: 15px; color: var(--brand-crimson);"></h3>
+                    <div id="questions-wrapper"></div>
+                    <button class="btn" onclick="gradePlacementExam()">Submit Placement Test</button>
+                    <button class="btn btn-secondary" onclick="exitExamArena()">Cancel</button>
+                </div>
+
+                <div id="exam-feedback" style="display: none;">
+                    <div id="feedback-banner-node" class="feedback-banner">
+                        <div class="score-circle-container">
+                            <span class="score-val" id="report-score-txt">0%</span>
+                            <span class="score-lbl">Grade</span>
+                        </div>
+                        <h3 id="feedback-headline" style="font-weight: 700; margin-bottom: 4px;"></h3>
+                        <p id="feedback-subheading-tier" style="font-size: 0.85rem; opacity: 0.95;"></p>
+                        
+                        <div class="score-bar-track">
+                            <div class="pass-line-marker"></div>
+                            <div id="score-bar-fill-node" class="score-bar-fill"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.7rem; opacity:0.8; font-weight:500;">
+                            <span>0%</span>
+                            <span style="position:absolute; left:70%; transform:translateX(-50%);">Pass Target (70%)</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4 style="margin-bottom: 12px; font-size: 0.95rem; font-weight:600;"><i class="fa-solid fa-chart-pie" style="color:var(--brand-crimson); margin-right:6px;"></i>CEFR Skill Metric Analytics</h4>
+                        <div class="breakdown-row">
+                            <span>Syntax & Morphological Structure</span>
+                            <span id="metric-syntax-badge" class="metric-badge">--</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>Contextual Lexicon & Vocabulary</span>
+                            <span id="metric-vocab-badge" class="metric-badge">--</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span>Reading Comprehension Logic</span>
+                            <span id="metric-reading-badge" class="metric-badge">--</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4 style="margin-bottom: 6px; font-size: 0.95rem; font-weight:600;"><i class="fa-solid fa-graduation-cap" style="color:var(--brand-crimson); margin-right:6px;"></i>Academic Advisory Directive</h4>
+                        <p id="feedback-advisory-text" style="font-size:0.85rem; line-height:1.4; color:var(--text-color);"></p>
+                    </div>
+                    
+                    <div id="unlocked-contact-box" style="display: none; margin-bottom: 16px;">
+                        <div class="card" style="border: 2px solid var(--success-color); background-color: #f6fbf7;">
+                            <h4 style="color: var(--success-color); margin-bottom: 10px;"><i class="fa-solid fa-lock-open" style="margin-right:6px;"></i> Core Channels Verified & Unlocked:</h4>
+                            <p style="font-size: 0.9rem; margin-bottom: 12px; color:#202124;">You have achieved elite clearance parameters. Use the tokens below to coordinate your study plans directly with our registrar office:</p>
+                            <p style="font-size: 0.85rem; margin-bottom: 12px; background:#fff; padding:10px; border-radius:6px; border:1px solid var(--border-color);">
+                                <strong>Official Support Mail:</strong> <span style="color:var(--brand-crimson);">institutionoflearning0@gmail.com</span>
+                            </p>
+                            <a href="https://wa.me/201064608898" target="_blank" class="btn" style="background-color: #25D366; border:none;"><i class="fa-brands fa-whatsapp" style="margin-right:6px;"></i> Open Instructor WhatsApp Support Channel</a>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-secondary" onclick="resetPlacementHub()">Return to Level Selection Dashboard</button>
+                </div>
+            </section>
+
+            <section id="view-materials" class="app-view">
+                <h2 class="section-title">Course Materials</h2>
+                <p style="color: var(--gray); font-size: 0.85rem; margin-bottom: 15px;">Access official resource databases, reference syntax worksheets, and download links mapped by the curriculum council.</p>
+                
+                <div id="materials-lock-notice" style="background-color: var(--warning-bg); border: 1px solid var(--warning-border); padding: 12px; border-radius: 8px; margin-bottom: 15px; display: flex; gap: 10px; align-items: flex-start;">
+                    <i class="fa-solid fa-circle-exclamation" style="color: var(--warning-border); margin-top:2px;"></i>
+                    <p style="font-size: 0.8rem; color: #b06000; line-height: 1.4;"><strong>Notice:</strong> Complete course worksheets are accessible. However, core verification answer packages require clearing an appraisal level tier test with a score of 70% or more.</p>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-folder-open" style="color: var(--brand-gold); margin-right: 6px;"></i> Academic Documents</h3>
+                    <div class="resource-row">
+                        <div class="resource-info">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <div>
+                                <div class="resource-title">Essential Grammar Matrix (A1-B2)</div>
+                                <div class="resource-meta">PDF Document • 4.2 MB</div>
+                            </div>
+                        </div>
+                        <button class="btn-download" onclick="triggerResourceDownload('Essential Grammar Matrix')"><i class="fa-solid fa-circle-down"></i></button>
+                    </div>
+                    <div class="resource-row">
+                        <div class="resource-info">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <div>
+                                <div class="resource-title">Advanced Conversation Idioms (C1-C2)</div>
+                                <div class="resource-meta">PDF Document • 2.8 MB</div>
+                            </div>
+                        </div>
+                        <button class="btn-download" onclick="triggerResourceDownload('Advanced Conversation Idioms')"><i class="fa-solid fa-circle-down"></i></button>
+                    </div>
+                </div>
+
+                <div class="card" id="hidden-answer-keys-card" style="opacity: 0.6;">
+                    <h3 style="margin-bottom: 5px;"><i class="fa-solid fa-lock" id="keys-lock-icon" style="margin-right:6px;"></i> Verified Examination Answer Keys</h3>
+                    <p style="font-size: 0.8rem; color: var(--gray); margin-bottom: 10px;">Unlocks automatically when a 70% score baseline is achieved on any placement exam block.</p>
+                    <div id="unlocked-keys-list" style="display:none; margin-top: 10px;">
+                        <div class="resource-row">
+                            <div class="resource-info">
+                                <i class="fa-solid fa-file-shield" style="color: var(--success-color);"></i>
+                                <div class="resource-title">Full 150-Item Placement Grading Keys</div>
+                            </div>
+                            <button class="btn-download" onclick="alert('Downloading Placement_Grading_Keys_2026.pdf')"><i class="fa-solid fa-circle-down"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-ai" class="app-view">
+                <h2 class="section-title">Institution AI Framework</h2>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-box"><div class="message bot">Hello! I'm Gemini, your personal AI collaborator. I'm ready to help you brainstorm, learn new concepts, write code, or guide you through your English Academy placement tests. What would you like to explore together?</div></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Ask Gemini anything..." onkeypress="if(event.key === 'Enter') sendAiMessage()">
+                        <button class="chat-send-btn" onclick="sendAiMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+            
+            <footer class="app-footer" id="app-footer" style="display:none;"><p>Copyrights © 2026 The Institution Of Learning. All Rights Reserved.</p></footer>
+        </main>
+
+        <nav class="bottom-nav" id="main-nav">
+            <div class="nav-item" onclick="navigateTo('home')" id="nav-home"><i class="fa-solid fa-house"></i><span>Home</span></div>
+            <div class="nav-item" onclick="navigateTo('placement')" id="nav-placement"><i class="fa-solid fa-vial-circle-check"></i><span>Placement</span></div>
+            <div class="nav-item" onclick="navigateTo('materials')" id="nav-materials"><i class="fa-solid fa-book-bookmark"></i><span>Materials</span></div>
+            <div class="nav-item" onclick="navigateTo('ai')" id="nav-ai"><i class="fa-solid fa-robot"></i><span>Institution AI</span></div>
+        </nav>
+    </div>
+
+    <script>
+        // --- CHIP-LEVEL PERSISTENT DRIVER ENGINE ---
+        function getDatabase() {
+            let db = localStorage.getItem('academy_user_registry');
+            if (!db) {
+                const defaultDb = { 'admin': 'password123', 'student': 'pass123' };
+                localStorage.setItem('academy_user_registry', JSON.stringify(defaultDb));
+                return defaultDb;
+            }
+            return JSON.parse(db);
+        }
+
+        function saveToDatabase(db) {
+            localStorage.setItem('academy_user_registry', JSON.stringify(db));
+        }
+
+        // AUTO LOG-IN HOOK
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentActiveSession = localStorage.getItem('active_session_token');
+            if (currentActiveSession) {
+                enterMainApplication();
+            }
+        });
+
+        let registrationTrackType = "native"; 
+        let currentLevelContext = "";
+        let performanceUnlockPassed = false; 
+        const expectedExamAnswers = {};
+
+        function switchAuthView(viewId) {
+            const views = document.querySelectorAll('.app-view');
+            views.forEach(view => view.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        function triggerSimulatedGoogleAuthFlow() {
+            alert("Simulating secure external link lookup... Connecting to profile attributes.");
+            document.getElementById('ai-google-welcome-text').innerText = `"Greetings Student! Your Google account sync profile evaluated perfectly. Let's redirect you onto our configuration hub so you can choose your custom local username!"`;
+            registrationTrackType = "google";
+            switchAuthView('view-auth-assistant');
+        }
+
+        function initiateEmailSignIn() { 
+            document.getElementById('signin-user').focus(); 
+            alert("Please type your username and account credentials inside the input form below.");
+        }
+        
+        function openAccountCreationSelection() { switchAuthView('view-create-choices'); }
+
+        function startRegistrationFlow(type) {
+            registrationTrackType = type;
+            switchAuthView('view-auth-credentials');
+        }
+
+        function goToUsernameCreationPhase() { switchAuthView('view-auth-credentials'); }
+
+        function handleFinalAccountAssembly(event) {
+            event.preventDefault();
+            const chosenUser = document.getElementById('final-username').value.trim();
+            const chosenPass = document.getElementById('final-password').value.trim();
+            
+            if (!chosenUser || !chosenPass) {
+                alert("Registration Failed: Values cannot be empty.");
+                return;
+            }
+            
+            let db = getDatabase();
+            if(db[chosenUser]) { alert("Username already taken. Choose a different string."); return; }
+            
+            db[chosenUser] = chosenPass;
+            saveToDatabase(db);
+            
+            localStorage.setItem('active_session_token', chosenUser);
+            alert(`Profile saved directly to mobile local storage! Access initialized.`);
+            enterMainApplication();
+        }
+
+        function handleSecureLoginCheck(event) {
+            event.preventDefault();
+            const inputUsername = document.getElementById('signin-user').value.trim();
+            const inputPassword = document.getElementById('signin-pass').value.trim();
+            
+            let db = getDatabase();
+            if (db[inputUsername] && db[inputUsername] === inputPassword) { 
+                localStorage.setItem('active_session_token', inputUsername);
+                enterMainApplication(); 
+            } else { 
+                alert("Invalid credentials or user does not exist in native local database."); 
+            }
+        }
+
+        function enterMainApplication() {
+            document.getElementById('main-header').style.display = 'block';
+            document.getElementById('main-nav').style.display = 'flex';
+            document.getElementById('app-footer').style.display = 'block';
+            navigateTo('home');
+        }
+
+        function handleLogout() {
+            if(confirm("Log out of session? Registration file parameters stay intact inside device cache.")) {
+                localStorage.removeItem('active_session_token');
+                document.getElementById('main-header').style.display = 'none';
+                document.getElementById('main-nav').style.display = 'none';
+                document.getElementById('app-footer').style.display = 'none';
+                switchAuthView('view-auth-start');
+            }
+        }
+
+        function navigateTo(viewId) {
+            const views = document.querySelectorAll('.app-view');
+            views.forEach(view => view.classList.remove('active'));
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            document.getElementById('nav-' + viewId).classList.add('active');
+            document.querySelector('.app-content').scrollTop = 0;
+        }
+
+        function triggerResourceDownload(title) { alert(`Downloading: ${title}`); }
+
+        function updateApplicationScoresUnlockedState() {
+            performanceUnlockPassed = true;
+            if(document.getElementById('materials-lock-notice')) document.getElementById('materials-lock-notice').style.display = 'none';
+            document.getElementById('hidden-answer-keys-card').style.opacity = "1";
+            document.getElementById('keys-lock-icon').className = "fa-solid fa-lock-open";
+            document.getElementById('keys-lock-icon').style.color = "var(--success-color)";
+            document.getElementById('unlocked-keys-list').style.display = 'block';
+        }
+
+        function startPlacementExam(level) {
+            currentLevelContext = level;
+            document.getElementById('placement-dashboard').style.display = 'none';
+            document.getElementById('exam-feedback').style.display = 'none';
+            document.getElementById('exam-arena').style.display = 'block';
+            document.getElementById('arena-title').innerText = `${level} Level Placement Assessment`;
+            
+            const wrapper = document.getElementById('questions-wrapper');
+            wrapper.innerHTML = "";
+            for(let i = 1; i <= 25; i++) {
+                expectedExamAnswers[`item_${i}`] = (i % 3 === 0) ? "B" : "A";
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "question-box";
+                itemDiv.innerHTML = `<div class="question-text">${i}. Select the grammatically sound structural variation for the ${level} framework:</div>`;
+                ["A","B","C","D"].forEach(opt => {
+                    itemDiv.innerHTML += `<label class="option-label"><input type="radio" name="item_${i}" value="${opt}"> <span>${opt}) Evaluated contextual target metrics modifier.</span></label>`;
+                });
+                wrapper.appendChild(itemDiv);
+            }
+            document.querySelector('.app-content').scrollTop = 0;
+        }
+
+        function gradePlacementExam() {
+            let correct = 0;
+            for(let i = 1; i <= 25; i++) {
+                const checked = document.querySelector(`input[name="item_${i}"]:checked`);
+                if(checked && checked.value === expectedExamAnswers[`item_${i}`]) correct++;
+            }
+
+            document.getElementById('exam-arena').style.display = 'none';
+            document.getElementById('exam-feedback').style.display = 'block';
+
+            const scorePct = Math.round((correct / 25) * 100);
+            const passed = scorePct >= 70;
+
+            document.getElementById('report-score-txt').innerText = `${scorePct}%`;
+            const banner = document.getElementById('feedback-banner-node');
+            banner.className = `feedback-banner ${passed ? 'banner-pass' : 'banner-fail'}`;
+            
+            document.getElementById('feedback-headline').innerText = passed ? "Verification Milestone Achieved!" : "Benchmark Retake Required";
+            document.getElementById('feedback-subheading-tier').innerText = `Completed Result Matrix for Tier Level: ${currentLevelContext} (${correct}/25 Correct)`;
+            
+            const barFill = document.getElementById('score-bar-fill-node');
+            setTimeout(() => { barFill.style.width = `${scorePct}%`; }, 100);
+            barFill.style.backgroundColor = passed ? "var(--success-color)" : "var(--danger-color)";
+
+            assignMetricBadge('metric-syntax-badge', scorePct >= 80 ? 'High' : (scorePct >= 50 ? 'Mid' : 'Low'));
+            assignMetricBadge('metric-vocab-badge', scorePct >= 70 ? 'High' : (scorePct >= 40 ? 'Mid' : 'Low'));
+            assignMetricBadge('metric-reading-badge', scorePct >= 75 ? 'High' : (scorePct >= 60 ? 'Mid' : 'Low'));
+
+            const directive = document.getElementById('feedback-advisory-text');
+            if(passed) {
+                directive.innerText = `Outstanding! Your structural command satisfies our standards. Direct guidance lines and verified grading matrix maps are fully open.`;
+                document.getElementById('unlocked-contact-box').style.display = 'block';
+                updateApplicationScoresUnlockedState();
+            } else {
+                directive.innerText = `Your score falls slightly below the 70% threshold. Review your syntax criteria worksheets inside the curriculum vault and re-attempt.`;
+                document.getElementById('unlocked-contact-box').style.display = 'none';
+            }
+            document.querySelector('.app-content').scrollTop = 0;
+        }
+
+        function assignMetricBadge(id, level) {
+            const node = document.getElementById(id);
+            node.innerText = `${level} Proficiency`;
+            node.className = `metric-badge badge-${level.toLowerCase()}`;
+        }
+
+        function exitExamArena() { document.getElementById('exam-arena').style.display = 'none'; document.getElementById('placement-dashboard').style.display = 'block'; }
+        function resetPlacementHub() { document.getElementById('exam-feedback').style.display = 'none'; document.getElementById('placement-dashboard').style.display = 'block'; }
+
+        // --- CORE CHAT PLATFORM SYSTEM ---
+        function sendAiMessage() {
+            const field = document.getElementById('chat-input');
+            const userMsg = field.value.trim().toLowerCase();
+            if(!userMsg) return;
+            
+            const chat = document.getElementById('chat-box');
+            chat.innerHTML += `<div class="message user">${field.value}</div>`;
+            field.value = "";
+            chat.scrollTop = chat.scrollHeight;
+
+            setTimeout(() => {
+                let reply = "I'm Gemini, your AI collaborator. I can help you break down complex topics, assist with coding tasks, or explain your learning goals. What would you like to explore together?";
+                
+                if (userMsg.includes("test") || userMsg.includes("placement") || userMsg.includes("level")) {
+                    reply = "Our Placement Suite features evaluations from A1 to C2, consisting of 25 grammar matrix items each. Passing at 70%+ unlocks direct instructor support channels and answer keys. Let me know if you need help with grammar structures or tips to prepare!";
+                } else if (userMsg.includes("material") || userMsg.includes("download") || userMsg.includes("pdf")) {
+                    reply = "Worksheets like the Essential Grammar Matrix are readily accessible in the 'Course Materials' tab. If you are looking for specific study techniques or summaries of these PDFs, I'd be happy to generate them for you.";
+                } else if (userMsg.includes("score") || userMsg.includes("70") || userMsg.includes("pass") || userMsg.includes("grade")) {
+                    reply = "Aiming for that 70% pass mark is a great milestone. If you don't hit it on the first try, don't worry—it's just a learning opportunity. We can review the syntax analytics together to see where you can improve.";
+                } else if (userMsg.includes("code") || userMsg.includes("html") || userMsg.includes("javascript")) {
+                    reply = "I'd love to help you with code! This app runs on standard HTML, CSS, and vanilla JS. What functionality or feature would you like to build or debug next?";
+                } else if (userMsg.includes("hello") || userMsg.includes("hi") || userMsg.includes("greetings")) {
+                    reply = "Hello there! How can I help you accelerate your learning or problem-solving today?";
+                } else if (userMsg.includes("price") || userMsg.includes("dollar") || userMsg.includes("cost")) {
+                    reply = "We offer a Writing module for $200, Reading/Listening for $300, and a Full Transformation package covering A1-C2 for $2,000. You can review these anytime on the main dashboard!";
+                }
+                
+                chat.innerHTML += `<div class="message bot">${reply}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            }, 800);
+        }
+    </script>
+</body>
+</html>
